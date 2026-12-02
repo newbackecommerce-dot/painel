@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cidade dos Dados ARTFIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f8; --bg2:#dfe6f1; --card:rgba(255,255,255,.82); --card-b:rgba(20,40,80,.10);
+  --tx:#13203a; --tx2:#53627d; --ok:#14a35a; --warn:#d99a00; --bad:#e0342b; --off:#8a94a6;
+  --acc:#2f6bff; --gold:#c98a00; --sh:0 6px 24px rgba(20,40,90,.12);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#070b17; --bg2:#0d1428; --card:rgba(16,24,46,.78); --card-b:rgba(140,170,255,.16);
+  --tx:#e8eefc; --tx2:#93a2c3; --ok:#2ee07f; --warn:#ffc23d; --bad:#ff5a4f; --off:#6b7690;
+  --acc:#6f9bff; --gold:#ffcf4a; --sh:0 8px 30px rgba(0,0,0,.45);
+}}
+:root[data-theme="dark"]{
+  --bg:#070b17; --bg2:#0d1428; --card:rgba(16,24,46,.78); --card-b:rgba(140,170,255,.16);
+  --tx:#e8eefc; --tx2:#93a2c3; --ok:#2ee07f; --warn:#ffc23d; --bad:#ff5a4f; --off:#6b7690;
+  --acc:#6f9bff; --gold:#ffcf4a; --sh:0 8px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,sans-serif}
+#cena{position:fixed;inset:0}
+#rotulos{position:fixed;inset:0;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:14px;box-shadow:var(--sh);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+header{position:fixed;top:0;left:0;right:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:5}
+.topo{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.marca h1{margin:0;font-size:18px;font-weight:800;letter-spacing:.2px}
+.marca small{color:var(--tx2);font-size:12px;display:block;font-weight:400}
+.vivo{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pul 2s infinite}
+@keyframes pul{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.botoes{display:flex;gap:8px;pointer-events:auto}
+.bt{border:1px solid var(--card-b);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:600 13px Inter,system-ui;cursor:pointer;box-shadow:var(--sh)}
+.bt:hover{border-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:980px;pointer-events:auto}
+.kpi{padding:10px 14px}
+.kpi b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi span{font-size:11.5px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px}
+.kpi i{font-style:normal;font-size:11.5px;color:var(--tx2);display:block;margin-top:2px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+/* rótulos 3D */
+.rot{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;transform:translateY(-6px);user-select:none}
+.rot .p{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--card-b);box-shadow:var(--sh);font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--tx)}
+.rot .s{font-size:11px;color:var(--tx2);margin-top:3px;white-space:nowrap;background:var(--card);padding:1px 7px;border-radius:6px}
+.rot.cab .p{font-size:11.5px;border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.rot.nuc .p{font-size:15px;padding:7px 15px;border:2px solid var(--gold);box-shadow:0 0 18px color-mix(in srgb,var(--gold) 55%,transparent)}
+.rot.nuc .s{font-size:12px;font-weight:600;color:var(--gold)}
+.rot.sub .p{font-size:11px;padding:3px 8px}
+.rot.sub .s{display:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--off);flex:none}
+.dot.verde{background:var(--ok)}.dot.amarelo{background:var(--warn)}.dot.vermelho{background:var(--bad);animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.3}}
+/* painel de detalhe */
+#det{position:fixed;right:16px;top:150px;bottom:72px;width:380px;padding:18px;overflow:auto;transform:translateX(120%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:6}
+#det.aberto{transform:none}
+#det h2{margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:8px}
+#det .sobre{color:var(--tx2);font-size:13.5px;line-height:1.5;margin:6px 0 12px}
+#det .linha{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--card-b);font-size:13px}
+#det .linha .dot{margin-top:4px}
+#det .linha small{display:block;color:var(--tx2);font-size:12px;word-break:break-word}
+#det .fechar{position:absolute;top:12px;right:12px}
+.grande{font-size:26px;font-weight:800}
+/* rodapé */
+footer{position:fixed;left:16px;right:16px;bottom:12px;display:flex;gap:10px;align-items:center;z-index:5;pointer-events:none}
+#ticker{flex:1;min-width:0;padding:9px 14px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
+.leg{display:flex;gap:12px;padding:9px 14px;font-size:12px;color:var(--tx2);pointer-events:auto}
+.leg span{display:flex;gap:5px;align-items:center}
+#tour{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);max-width:560px;width:calc(100% - 32px);padding:14px 18px;font-size:15px;line-height:1.5;display:none;z-index:6}
+#tour b{display:block;font-size:17px;margin-bottom:2px}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;padding:14px 22px;font-size:20px;font-weight:800;transition:all .4s;z-index:7;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#carregando{position:fixed;inset:0;display:grid;place-items:center;color:var(--tx2);font-size:14px;z-index:9;background:var(--bg)}
+@media (max-width:760px){
+  header{padding:10px 12px;gap:8px}
+  .marca h1{font-size:15px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .kpi{padding:7px 9px;border-radius:11px}
+  .kpi b{font-size:16px}.kpi span{font-size:9.5px}.kpi i{font-size:10px}
+  .kpi.k4,.kpi.k5{display:none}
+  .bt{padding:7px 9px;font-size:12px}
+  .bt .tx{display:none}
+  #det{left:0;right:0;width:auto;top:auto;bottom:0;max-height:62vh;border-radius:18px 18px 0 0;transform:translateY(110%)}
+  #det.aberto{transform:none}
+  .leg{display:none}
+  footer{left:12px;right:12px;bottom:10px}
+  .rot .p{font-size:10.5px;padding:3px 7px}.rot .s{font-size:9.5px}
+  .rot.cab .p{font-size:9.5px}
+  .rot.nuc .p{font-size:13px;padding:5px 11px}.rot.nuc .s{font-size:10.5px}
+  .rot.sub .p{font-size:9px;padding:2px 6px}
+  #tour{bottom:60px;font-size:13.5px}
+}
+/* M210 nuvem: entrar, painel de operação, QR */
+#entrar{position:fixed;inset:0;display:none;place-items:center;z-index:20;background:var(--bg)}
+#entrar form{width:min(380px,calc(100% - 32px));padding:24px;display:flex;flex-direction:column;gap:12px}
+#entrar h2{margin:0;font-size:20px}#entrar p{margin:0;color:var(--tx2);font-size:13.5px;line-height:1.5}
+#entrar input{font:15px Inter,system-ui;padding:11px 12px;border-radius:10px;border:1px solid var(--card-b);background:var(--bg2);color:var(--tx)}
+#entrar .bt{background:var(--acc);color:#fff;border:0;padding:11px}
+/* M210b COLUNA ÚNICA: cidade ao centro + coluna fixa (computador) / gaveta embaixo (celular) */
+:root{--lado:460px}
+#cena,#rotulos{right:var(--lado)} header{right:var(--lado)} footer{right:calc(var(--lado) + 16px)}
+#lado{position:fixed;top:0;right:0;bottom:0;width:var(--lado);display:flex;flex-direction:column;background:var(--bg2);border-left:1px solid var(--card-b);z-index:7}
+#ladoAlca{display:none}
+#ladoR{padding:14px 16px 10px;border-bottom:1px solid var(--card-b)}
+#ladoR .maq{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:10px}
+#ladoR .maq span{display:flex;align-items:center;gap:6px}
+.mini4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini4>div{background:var(--card);border:1px solid var(--card-b);border-radius:12px;padding:8px 10px}
+.mini4 span{font-size:10.5px;color:var(--tx2);text-transform:uppercase;letter-spacing:.4px;display:block}
+.mini4 b{font-size:18px;font-weight:800;display:block;font-variant-numeric:tabular-nums}
+.mini4 i{font-style:normal;font-size:11px;color:var(--tx2)}
+#ladoS{flex:1;overflow:auto;padding:6px 10px 40px}
+#ladoS details{border-bottom:1px solid var(--card-b)}
+#ladoS summary{cursor:pointer;padding:11px 6px;font-weight:700;font-size:13.5px;list-style:none;display:flex;justify-content:space-between}
+#ladoS summary::after{content:'+';color:var(--tx2)} #ladoS details[open]>summary::after{content:'–'}
+#ladoS summary::-webkit-details-marker{display:none}
+.sc{padding:0 6px 12px;font-size:12.5px}
+.sc h4{margin:12px 0 5px;font-size:12.5px;color:var(--tx)} .sc h4 small{color:var(--tx2);font-weight:400}
+.sc .idade{color:var(--tx2);font-size:11.5px;margin:10px 0 4px;border-top:1px dashed var(--card-b);padding-top:8px}
+.sc .tw{overflow-x:auto;max-width:100%}
+.tb{width:100%;border-collapse:collapse;font-size:12px}
+.tb td,.tb th{padding:5px 4px;border-top:1px solid var(--card-b);vertical-align:top;text-align:left}
+.tb.g td,.tb.g th{white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.tb.kv td:first-child{color:var(--tx2)}
+.tb small,.lanc small{display:block;color:var(--tx2);font-size:11px;word-break:break-word;white-space:normal}
+.tb .dot,.lanc .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+.sc select{font:12px Inter,system-ui;padding:4px;border-radius:8px;background:var(--bg);color:var(--tx);border:1px solid var(--card-b);max-width:118px}
+.sc .aviso{background:color-mix(in srgb,var(--warn) 18%,transparent);padding:8px 10px;border-radius:10px}
+.sc .vaz{color:var(--tx2)} .lst{margin:4px 0;padding-left:18px}
+.lanc{padding:8px 0;border-top:1px solid var(--card-b)} .lanc ol{margin:6px 0 0;padding-left:4px} .lanc li{margin:3px 0;list-style:none}
+#det{right:0!important;top:0!important;bottom:0!important;width:var(--lado)!important;border-radius:0!important;z-index:9!important}
+@media (max-width:1000px){ :root{--lado:380px} }
+@media (max-width:760px){
+  :root{--lado:0px}
+  #lado{top:auto;left:0;width:auto;height:150px;border-left:0;border-top:1px solid var(--card-b);border-radius:18px 18px 0 0;transition:height .3s}
+  #lado.alto{height:78vh}
+  #ladoAlca{display:block;padding:8px 0 0;text-align:center;cursor:pointer;color:var(--tx2);font-size:12px}
+  #ladoAlca::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:var(--off);margin:0 auto 4px}
+  #ladoR{padding:6px 12px} #ladoR .maq{margin-bottom:6px} .mini4{grid-template-columns:repeat(4,1fr);gap:5px}
+  .mini4>div{padding:5px 6px} .mini4 b{font-size:13px} .mini4 i{display:none} .mini4 span{font-size:8.5px}
+  footer{bottom:160px} #det{width:auto!important;left:0!important;top:auto!important;height:78vh}
+}
+.bt.mini{padding:3px 8px;font-size:11px;margin-top:4px}
+#qr{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.6);z-index:30}
+#qr img{max-width:min(90vw,520px);max-height:85vh;border-radius:12px;background:#fff}
+@media (max-width:760px){#ops{left:0;right:0;width:auto;top:auto;bottom:0;max-height:70vh;border-radius:18px 18px 0 0;transform:translateY(110%)}#ops.aberto{transform:none}}
+</style>
+<script>if (window.top !== window.self) document.documentElement.classList.add('emb');
+document.documentElement.dataset.modo = /banco\.html/.test(location.pathname) ? 'extras' : 'cidade';</script>
+<style>
+[data-modo="cidade"]{--lado:0px!important} [data-modo="cidade"] #lado{display:none}
+[data-modo="extras"] #cena,[data-modo="extras"] #rotulos,[data-modo="extras"] header,[data-modo="extras"] footer,[data-modo="extras"] #tour,[data-modo="extras"] #carregando{display:none!important}
+[data-modo="extras"] #lado{left:0;top:44px;width:auto!important;height:auto!important;border:0;border-radius:0}
+[data-modo="extras"] #ladoAlca{display:none!important} [data-modo="extras"] #det{display:none}
+html[data-modo="extras"],html[data-modo="extras"] body{overflow:hidden}
+#volta{position:fixed;z-index:12;font:700 13px Inter,system-ui;color:var(--tx);background:var(--card);border:1px solid var(--card-b);border-radius:10px;padding:8px 12px;text-decoration:none}
+html.emb #volta{display:none!important}
+[data-modo="extras"] #volta{left:10px;top:6px} [data-modo="cidade"] #volta{left:16px;bottom:64px}
+@media (max-width:760px){[data-modo="cidade"] footer{bottom:10px}}
+</style>
+<script src="config.js?v=87d714ae"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="cena"></div>
+<div id="rotulos"></div>
+<div id="carregando">Montando a cidade dos dados…</div>
+<header>
+  <div class="topo">
+    <div class="marca"><div class="vivo" id="vivo"></div><div><h1>ARTFIX · Cidade dos Dados</h1><small id="relogio">ao vivo</small></div></div>
+    <div class="botoes">
+      <button class="bt" id="bTour" title="Explica cada parte, passo a passo">▶ <span class="tx">Tour guiado</span></button>
+      <button class="bt" id="bCentro" title="Voltar à vista inicial">⌂ <span class="tx">Visão geral</span></button>
+      <button class="bt" id="bTema" title="Claro / escuro">◐</button>
+      <button class="bt" id="bSair" title="Sair deste aparelho">⎋</button>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi card"><span>Vendas hoje</span><b id="kV">—</b><i id="kVs"></i></div>
+    <div class="kpi card"><span>Lucro hoje</span><b id="kL">—</b><i id="kLs"></i></div>
+    <div class="kpi card"><span>NF-e pendentes</span><b id="kN">—</b><i id="kNs"></i></div>
+    <div class="kpi card k4"><span>Saúde</span><b id="kS">—</b><i id="kSs"></i></div>
+    <div class="kpi card k5"><span>Problemas hoje</span><b id="kI">—</b><i id="kIs"></i></div>
+  </div>
+</header>
+<div id="entrar"><form id="eForm" class="card"><h2>ARTFIX · Painel</h2>
+  <p>Entre com e-mail e senha. Sem senha? Use "Receber código" (chega no e-mail). Só o e-mail autorizado vê os dados.</p>
+  <input id="eEmail" type="email" autocomplete="email" placeholder="seu e-mail" required>
+  <input id="eSenha" type="password" autocomplete="current-password" placeholder="senha">
+  <button class="bt" id="eSenhaBt" type="button">Entrar com senha</button>
+  <input id="eCod" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="código do e-mail" style="display:none">
+  <button class="bt" id="eBt" type="submit" style="background:transparent;color:var(--tx);border:1px solid var(--card-b)">Receber código</button><p id="eMsg"></p>
+  <a href="#" id="eNovo" style="font-size:12.5px;color:var(--tx2)">usar outro e-mail / pedir outro código</a></form></div>
+<a id="volta" href="index.html">‹ Painel</a>
+<aside id="lado"><div id="ladoAlca">toque para abrir / fechar o painel</div><div id="ladoR">Lendo o banco…</div><div id="ladoS"></div></aside>
+<div id="qr"><img id="qrImg" alt="QR/tela da conta"></div>
+<aside id="det" class="card"><button class="bt fechar" id="bFecha">✕</button><div id="detC"></div></aside>
+<div id="tour" class="card"></div>
+<div id="toast" class="card"></div>
+<footer>
+  <div id="ticker" class="card">Lendo o banco…</div>
+  <div class="leg card"><span><i class="dot verde"></i>ok</span><span><i class="dot amarelo"></i>atenção</span><span><i class="dot vermelho"></i>problema</span><span>● bolinhas = dados andando</span></div>
+</footer>
+
+<script type="module" src="nuvem.js?v=9f719f95"></script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const brl = v => (v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 0}));
+const brl2 = v => (v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+const mob = () => innerWidth < 760;
+const CENA = document.getElementById('cena'); const VW = () => CENA.clientWidth || innerWidth, VH = () => CENA.clientHeight || innerHeight;
+
+/* ---------- tema ---------- */
+let temaSalvo = null; try { temaSalvo = localStorage.getItem('cidade_tema'); } catch (e) {}
+if (temaSalvo) document.documentElement.dataset.theme = temaSalvo;
+const escuro = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+
+/* ---------- cena ---------- */
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(VW(), VH());
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+$('cena').appendChild(renderer.domElement);
+const lab = new CSS2DRenderer({element: $('rotulos')});
+lab.setSize(VW(), VH());
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, VW() / VH(), 0.5, 800);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 18; controls.maxDistance = 260;
+controls.target.set(0, 3, 0);
+
+const amb = new THREE.HemisphereLight(0xbfd4ff, 0x20242e, 1.2); scene.add(amb);
+const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(-30, 60, 40); scene.add(sol);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(VW(), VH()), 0.5, 0.4, 0.45);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+
+// chão: disco com anel e grade suave
+const chaoMat = new THREE.MeshStandardMaterial({color: 0x101830, roughness: .95, metalness: 0});
+const chao = new THREE.Mesh(new THREE.CircleGeometry(78, 96), chaoMat); chao.rotation.x = -Math.PI / 2; scene.add(chao);
+const grade = new THREE.PolarGridHelper(76, 12, 6, 96, 0x2a3a66, 0x1c2850); grade.position.y = .02; scene.add(grade);
+[grade.material].flat().forEach(m => { m.transparent = true; });
+const borda = new THREE.Mesh(new THREE.TorusGeometry(78, .25, 8, 160), new THREE.MeshBasicMaterial({color: 0x3d6bff}));
+borda.rotation.x = Math.PI / 2; scene.add(borda);
+// estrelas (só no escuro)
+const est = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
+  Array.from({length: 1500}, () => (Math.random() - .5) * 600).map((v, i) => i % 3 === 1 ? Math.abs(v) * .5 + 30 : v), 3)),
+  new THREE.PointsMaterial({color: 0x8fb0ff, size: .7, transparent: true, opacity: .7}));
+scene.add(est);
+
+function aplicaTema() {
+  const e = escuro();
+  scene.background = new THREE.Color(e ? 0x070b17 : 0xeef2f8);
+  scene.fog = new THREE.Fog(e ? 0x070b17 : 0xeef2f8, 120, 320);
+  chaoMat.color.set(e ? 0x0e1530 : 0xdfe7f3);
+  [grade.material].flat().forEach(m => { m.color.set(e ? 0x263763 : 0xb9c6dc); m.opacity = e ? .9 : .45; });
+  if (window.__est) window.__aplica(window.__est);
+  borda.material.color.set(e ? 0x3d6bff : 0x8eaaf5);
+  est.visible = e; bloom.enabled = e; bloom.strength = .5;
+  amb.intensity = e ? 1.0 : 1.7; sol.intensity = e ? 1.3 : 2.2;
+  renderer.toneMappingExposure = e ? 1.0 : 1.05;
+}
+aplicaTema();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicaTema);
+$('bTema').onclick = () => {
+  const novo = escuro() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = novo; try { localStorage.setItem('cidade_tema', novo); } catch (e) {}
+  aplicaTema();
+};
+
+/* ---------- peças ---------- */
+const COR = {verde: 0x2ee07f, amarelo: 0xffc23d, vermelho: 0xff4d42, cinza: 0x7d8799};
+const PECAS = {};   // id → {grupo, rotulo, anel, sinal, info}
+const clicaveis = [];
+
+function rotulo(id, nome, sub, tipo = '') {
+  const d = document.createElement('div'); d.className = 'rot ' + tipo;
+  d.innerHTML = `<div class="p"><i class="dot"></i><span>${nome}</span></div><div class="s">${sub || ''}</div>`;
+  d.addEventListener('click', ev => { ev.stopPropagation(); abre(id); });
+  return d;
+}
+function peca(id, nome, sub, pos, corpo, altRot, tipo, sobre) {
+  const g = new THREE.Group(); g.position.copy(pos); g.add(corpo); g.userData.id = id;
+  const anel = new THREE.Mesh(new THREE.RingGeometry(3.3, 3.8, 48), new THREE.MeshBasicMaterial({color: COR.cinza, transparent: true, opacity: .85, side: THREE.DoubleSide}));
+  anel.rotation.x = -Math.PI / 2; anel.position.y = .05;
+  if (!String(tipo).startsWith('cab')) g.add(anel);
+  const el = rotulo(id, nome, sub, tipo); const o = new CSS2DObject(el); o.position.set(0, altRot, 0); g.add(o);
+  scene.add(g); corpo.traverse(m => { if (m.isMesh) { m.userData.id = id; clicaveis.push(m); } });
+  PECAS[id] = {g, el, anel, nome, sobre, sinal: 'cinza', linhas: [], extra: ''};
+  return PECAS[id];
+}
+const mat = (c, e = .35, o = 1) => new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: e, roughness: .4, metalness: .2, transparent: o < 1, opacity: o});
+
+// 1) CONTAS — 3 torres (ML, Shopee, TikTok)
+function torre(cor, andares) {
+  const g = new THREE.Group();
+  for (let i = 0; i < andares; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(3.4 - i * .25, 1.5, 3.4 - i * .25), mat(cor, .18 + i * .05));
+    b.position.y = .8 + i * 1.65; g.add(b);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(3.5 - i * .25, .12, 3.5 - i * .25), new THREE.MeshBasicMaterial({color: 0xffffff}));
+    f.position.y = 1.6 + i * 1.65; g.add(f);
+  }
+  const topo = new THREE.Mesh(new THREE.OctahedronGeometry(.8), mat(cor, 1.2)); topo.position.y = andares * 1.65 + 1.3; topo.userData.gira = 1; g.add(topo);
+  return g;
+}
+const X = {contas: -46, coleta: -30, banco: -11, analise: 8, qual: 27, saida: 44};
+peca('ml', 'Mercado Livre', '7 contas', new THREE.Vector3(X.contas, 0, -11), torre(0xffd400, 5), 11, '', 'As 7 contas do Mercado Livre (Gold, JP, Home Center, Decor/New Back, DBE, Aliança, Nascente). Quem opera é o PC; o Mac recebe as vendas e anúncios pela ponte.');
+peca('shopee', 'Shopee', '2 contas', new THREE.Vector3(X.contas, 0, 0), torre(0xff5a2d, 4), 9.5, '', 'Contas Shopee artfiix e newback. Anúncios e vendas entram no banco a cada carga.');
+peca('tiktok', 'TikTok Shop', '2 contas', new THREE.Vector3(X.contas, 0, 11), torre(0x20e3e8, 4), 9.5, '', 'Contas TikTok Newback2.0 e a legada. Anúncios e vendas entram no banco a cada carga.');
+
+// 2) ROBÔS DE COLETA — hub com radar
+const hub = new THREE.Group();
+const hb = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3, 2.2, 6), mat(0x4f7cff, .3)); hb.position.y = 1.1; hub.add(hb);
+const radar = new THREE.Mesh(new THREE.TorusGeometry(2, .18, 8, 40, Math.PI * 1.3), mat(0x9fc0ff, 1)); radar.position.y = 3.2; radar.userData.gira = 2; hub.add(radar);
+peca('coleta', 'Robôs de coleta', 'carga · entrada ML · ponte', new THREE.Vector3(X.coleta, 0, 0), hub, 6.2, '', 'Robôs que buscam os dados das contas (arquivos do PC, ponte do Drive, entrada ML a cada 15 min) e gravam no banco. Sem Claude: rodam sozinhos.');
+
+// 3) BANCO DE DADOS — cristal + nuvem Supabase
+const bg = new THREE.Group();
+const base = new THREE.Mesh(new THREE.CylinderGeometry(5, 5.6, 1.2, 48), mat(0x2c3f80, .25)); base.position.y = .6; bg.add(base);
+const cil = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 7, 48, 1, true), mat(0x52a8ff, .7, .45)); cil.position.y = 4.7; bg.add(cil);
+const nuc = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 1), mat(0x9fd8ff, 1.4)); nuc.position.y = 4.7; nuc.userData.gira = 1; bg.add(nuc);
+for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(4.3 + i * .5, .08, 8, 80), mat(0x7cc4ff, 1.2)); r.position.y = 2.5 + i * 2.2; r.rotation.x = Math.PI / 2; r.userData.ondula = i; bg.add(r); }
+peca('banco', 'BANCO DE DADOS', 'SQLite do Mac', new THREE.Vector3(X.banco, 0, 0), bg, 10.5, '', 'O coração: um banco só com produtos, anúncios, vendas, NF-e, documentos e conhecimento. Fica no Mac (SQLite) e é copiado para a nuvem (Supabase). Os agentes leem daqui em vez de reler arquivos.');
+const nuvem = new THREE.Group();
+[[0, 0, 0, 1.8], [1.9, -.2, .3, 1.4], [-1.9, -.3, -.2, 1.3], [.8, .7, -.4, 1.3]].forEach(([x, y, z, r]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat(0xbfe3ff, .5, .9)); s.position.set(x, y, z); nuvem.add(s); });
+peca('supabase', 'Supabase (nuvem)', 'espelho do banco', new THREE.Vector3(X.banco, 17, -6), nuvem, 3.2, 'sub', 'Cópia do banco na nuvem (Supabase). O "espelho" sobe as tabelas e confere se os números batem dos dois lados.');
+PECAS.supabase.anel.visible = false;
+
+// 4) ROBÔS DE ANÁLISE — 6 pavilhões em arco
+const ANALISE = [
+  ['resumo', 'Resumo 07h30/19h30', 'Análise do dia duas vezes: vendas, lucro, prejuízo e o que fazer. Vai para o Telegram e para o painel.'],
+  ['alerta', 'Alerta (10 min)', 'Olha o banco a cada 10 minutos e avisa no Telegram se algo foge do normal (venda abaixo do custo, queda, NF-e vencendo).'],
+  ['prevenda', 'Pré-venda', 'Prepara respostas para perguntas de pré-venda; nada sai sem aprovação.'],
+  ['estoque', 'Estoque 999', 'Confere se todos os anúncios estão com estoque 999 (regra do Daniel) e lista os que fugiram.'],
+  ['volume', 'Volume da fábrica', 'Soma quantos baldes/galões cada produto vendeu por dia e plataforma: o que a fábrica precisa produzir.'],
+  ['entrada', 'Entrada ML', 'Recebe a cada 15 min o que o PC exporta do Mercado Livre (vendas, anúncios, NF-e).'],
+];
+const corA = [0x8f6bff, 0xff7a59, 0x3fd0a6, 0x5aa9ff, 0xffb84d, 0xffe14d];
+ANALISE.forEach(([id, nome, sobre], i) => {
+  const ang = (-0.75 + i * 0.3) * Math.PI;  // arco
+  const pos = new THREE.Vector3(X.analise + (i % 2) * 6, 0, -16 + i * 6.4);
+  const g = new THREE.Group();
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 1.6, 8), mat(corA[i], .35)); p.position.y = .8; g.add(p);
+  const t = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.6, 8), mat(corA[i], .8)); t.position.y = 2.4; g.add(t);
+  peca(id, nome, '', pos, g, 4.6, 'sub', sobre);
+  PECAS[id].anel.scale.setScalar(.6);
+});
+
+// 5) QUALIDADE — cúpula com varredura (sentinela)
+const qg = new THREE.Group();
+const cup = new THREE.Mesh(new THREE.SphereGeometry(5, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x37e3a0, .45, .28)); qg.add(cup);
+const cupW = new THREE.Mesh(new THREE.SphereGeometry(5.02, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({color: 0x7dffc8, wireframe: true, transparent: true, opacity: .35})); qg.add(cupW);
+const escudo = new THREE.Mesh(new THREE.OctahedronGeometry(1.4), mat(0x8dffd0, 1.3)); escudo.position.y = 2.4; escudo.userData.gira = 1.5; qg.add(escudo);
+const varre = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.2, 64), new THREE.MeshBasicMaterial({color: 0x7dffc8, transparent: true, opacity: .8, side: THREE.DoubleSide}));
+varre.rotation.x = -Math.PI / 2; varre.position.y = .1; qg.add(varre);
+peca('qualidade', 'QUALIDADE', 'confere + sentinela 60 s', new THREE.Vector3(X.qual, 0, 0), qg, 7.8, '', 'Antes de qualquer número chegar ao Daniel, a QUALIDADE confere: a sentinela olha tudo a cada 60 s e o confere compara banco × robôs × nuvem. Achou erro → tenta corrigir sozinha e registra o incidente.');
+PECAS.qualidade.anel.scale.setScalar(1.6);
+
+// 6) SAÍDAS — painel, Telegram, PC
+const tela = new THREE.Group();
+const tl = new THREE.Mesh(new THREE.BoxGeometry(5, 3.2, .3), mat(0x2b3550, .15)); tl.position.y = 3.4; tela.add(tl);
+const tv = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 2.7), mat(0x5fb3ff, 1.1)); tv.position.set(0, 3.4, .17); tela.add(tv);
+const pe = new THREE.Mesh(new THREE.CylinderGeometry(.2, .6, 1.8, 12), mat(0x2b3550, .1)); pe.position.y = .9; tela.add(pe);
+peca('painel', 'Painel 18950', 'vendas · anúncios · saúde', new THREE.Vector3(X.saida, 0, -11), tela, 6.6, '', 'O painel web com as abas Vendas, Anúncios, Saúde e Arquivos (http://127.0.0.1:18950).');
+const av = new THREE.Group();
+const plane = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3.6, 3), mat(0x2aa6ff, 1)); plane.rotation.z = -Math.PI / 2; plane.position.y = 3; plane.userData.flutua = 1; av.add(plane);
+peca('telegram', 'Telegram', 'alertas no celular', new THREE.Vector3(X.saida, 0, 0), av, 5.6, '', 'Os avisos importantes chegam no Telegram do Daniel: resumo 07h30/19h30 e alertas.');
+const pc = new THREE.Group();
+const torreP = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.6, 3), mat(0x404a66, .15)); torreP.position.set(-2, 1.8, 0); pc.add(torreP);
+const led = new THREE.Mesh(new THREE.BoxGeometry(.1, 2.6, .12), mat(0x4dff9a, 1.6)); led.position.set(-1.15, 1.8, 1.2); pc.add(led);
+const mon = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, .25), mat(0x2b3550, .1)); mon.position.set(1.1, 2.6, 0); pc.add(mon);
+const mv = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.8), mat(0xffd24d, .9)); mv.position.set(1.1, 2.6, .14); pc.add(mv);
+peca('pc', 'PC (opera as contas)', 'recebe as ações', new THREE.Vector3(X.saida, 0, 11), pc, 5.8, '', 'O PC fica ligado 24 h operando as contas no navegador. Recebe do Mac as ações sugeridas (ACOES_SUGERIDAS) e devolve vendas e anúncios — fechando o ciclo.');
+
+// 7) CABEÇAS — orbes flutuantes com feixe de luz
+const CABECAS = [
+  ['c_nucleo', 'NÚCLEO', 'o cérebro · início de tudo', new THREE.Vector3(0, 18, -36), 0xffcf4a, 3.4, 'O cérebro que liga tudo: recebe as ordens do Daniel e, pelos fios da teia, distribui para cada cabeça e cobra até fechar.'],
+  ['c_arq', 'ARQUITETO', 'desenha a estrutura', new THREE.Vector3(-30, 16, -30), 0xc79bff, 1.3, 'Planeja a estrutura (roadmap) e decide como as peças se encaixam.'],
+  ['c_banco2', 'BANCO DE DADOS', 'cuida do banco', new THREE.Vector3(-17, 19, -33), 0x7cc4ff, 1.3, 'Sessão dona do banco: carga, espelho no Supabase, views e backup.'],
+  ['c_robos', 'ROBÔS', 'cria os robôs', new THREE.Vector3(12, 16, -32), 0xff8f6b, 1.3, 'Sessão que constrói e mantém os robôs de análise (resumo, alerta, pré-venda, estoque, volume, entrada ML).'],
+  ['c_qual', 'QUALIDADE', 'confere tudo', new THREE.Vector3(28, 18, -30), 0x5dffb8, 1.3, 'Sessão dona da sentinela e do confere: garante que nada errado chega ao Daniel.'],
+  ['c_lab', 'LAB IA', 'GPT + Ollama', new THREE.Vector3(40, 14, -24), 0xff6bd5, 1.3, 'Laboratório de IA: GPT (nuvem) e Ollama (no Mac, grátis) escrevem textos e respondem perguntas para os robôs.'],
+  ['c_pc', 'PC', 'braço nas contas', new THREE.Vector3(-46, 15, -26), 0x6be8ff, 1.3, 'O PC é o braço que mexe nas contas ML, Shopee e TikTok 24 h.'],
+];
+CABECAS.forEach(([id, nome, sub, pos, cor, r, sobre]) => {
+  const g = new THREE.Group();
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), mat(cor, 1.1)); g.add(s);
+  const h = new THREE.Mesh(new THREE.TorusGeometry(r * 1.6, .07, 8, 60), mat(cor, 1.5)); h.rotation.x = Math.PI / 2.4; h.userData.gira = 1.2; g.add(h);
+  const feixe = new THREE.Mesh(new THREE.CylinderGeometry(.06, .5, pos.y, 12, 1, true), new THREE.MeshBasicMaterial({color: cor, transparent: true, opacity: .18, depthWrite: false}));
+  feixe.position.y = -pos.y / 2; g.add(feixe);
+  peca(id, nome, sub, pos, g, r + 1.6, id === 'c_nucleo' ? 'cab nuc' : 'cab', sobre);
+  PECAS[id].cor = cor;
+  PECAS[id].g.userData.flutua = Math.random() * 6;
+});
+
+/* ---------- celular em pé: abre a cidade na largura e põe as cabeças no "céu" (topo da tela) ---------- */
+const EMPE = VW() / VH() < .9;
+if (EMPE) {
+  ['ml', 'shopee', 'tiktok', 'painel', 'telegram', 'pc'].forEach(id => { PECAS[id].g.position.z *= 2.1; });
+  ANALISE.forEach(([id], i) => PECAS[id].g.position.set(X.analise + (i < 3 ? -5 : 5), 0, -21 + (i % 3) * 21));
+  const LUGAR = {c_nucleo: [-84, 0, 14], c_arq: [-66, -31, 11], c_banco2: [-66, -10, 11], c_robos: [-66, 11, 11], c_qual: [-66, 31, 11], c_lab: [-77, 31, 12], c_pc: [-77, -31, 12]};
+  Object.entries(LUGAR).forEach(([id, [x, z, y]]) => {
+    const g = PECAS[id].g; g.position.set(x, y, z);
+    const f = g.children[0].children[2]; f.geometry.dispose(); f.geometry = new THREE.CylinderGeometry(.06, .5, y, 12, 1, true); f.position.y = -y / 2;
+  });
+  PECAS.pc.el.querySelector('span').textContent = 'PC';
+}
+addEventListener('resize', () => { if ((VW() / VH() < .9) !== EMPE) location.reload(); });
+
+/* ---------- fluxos (tubos + bolinhas) ---------- */
+const FLUXOS = [];
+function fluxo(a, b, cor, alt = 4, n = 10, tipo = '') {
+  const up = id => (id.startsWith('c_') ? 0 : 1.2);
+  const pa = PECAS[a].g.position.clone().setY(PECAS[a].g.position.y + up(a)), pb = PECAS[b].g.position.clone().setY(PECAS[b].g.position.y + up(b));
+  const meio = pa.clone().lerp(pb, .5); meio.y += alt;
+  const curva = new THREE.QuadraticBezierCurve3(pa, meio, pb);
+  const tubo = new THREE.Mesh(new THREE.TubeGeometry(curva, 48, tipo === 'teia' ? .05 : .09, 6), new THREE.MeshBasicMaterial({color: cor, transparent: true, opacity: tipo === 'teia' ? .25 : .35}));
+  scene.add(tubo);
+  const bol = new THREE.InstancedMesh(new THREE.SphereGeometry(tipo === 'acao' ? .32 : tipo === 'teia' ? .17 : .24, 10, 8), new THREE.MeshBasicMaterial({color: cor}), n);
+  scene.add(bol);
+  const f = {a, b, curva, tubo, bol, n, vel: .12 + Math.random() * .04, fase: Math.random(), cor: new THREE.Color(cor), tipo};
+  FLUXOS.push(f); return f;
+}
+['ml', 'shopee', 'tiktok'].forEach(c => fluxo(c, 'coleta', 0x7fb2ff, 3));
+fluxo('coleta', 'banco', 0x7fb2ff, 4, 14);
+fluxo('banco', 'supabase', 0xbfe3ff, 2, 8);
+ANALISE.forEach(([id]) => { fluxo('banco', id, 0xa58bff, 3, 7); fluxo(id, 'qualidade', 0x5dffb8, 2.5, 6); });
+fluxo('qualidade', 'painel', 0x5fb3ff, 3, 8); fluxo('qualidade', 'telegram', 0x2aa6ff, 3, 8); fluxo('qualidade', 'pc', 0xffd24d, 3, 8);
+// o ciclo fecha: o PC executa nas contas (arco alto, por trás)
+const arcoPC = fluxo('pc', 'shopee', 0xffd24d, 34, 18, 'acao');
+// TEIA DO CÉREBRO (M143): NÚCLEO → todas as cabeças; cada cabeça → as peças que comanda; fios finos entre as cabeças
+const teia = (a, b, alt = 2, n = 6) => fluxo(a, b, PECAS[a].cor || 0xffcf4a, alt, n, 'teia');
+['c_banco2', 'c_robos', 'c_qual', 'c_lab', 'c_pc'].forEach(c => teia('c_nucleo', c, 3, 8));
+teia('c_arq', 'c_nucleo', 3, 8);
+ANALISE.forEach(([id]) => teia('c_robos', id, 2, 5));
+teia('c_qual', 'qualidade', 2, 6);
+['banco', 'supabase'].forEach(id => teia('c_banco2', id, 2, 6));
+['resumo', 'prevenda'].forEach(id => teia('c_lab', id, 2, 5));
+['ml', 'shopee', 'tiktok', 'coleta', 'pc'].forEach(id => teia('c_pc', id, 2, 5));
+[['c_pc', 'c_arq'], ['c_arq', 'c_banco2'], ['c_banco2', 'c_robos'], ['c_robos', 'c_qual'], ['c_qual', 'c_lab'], ['c_pc', 'c_banco2'], ['c_robos', 'c_lab']].forEach(([a, b]) => teia(a, b, 3, 4));
+// pulso de "consciência" do NÚCLEO: duas cascas de luz que crescem e somem
+const NUC = PECAS.c_nucleo.g.children[0], NUCs = NUC.children[0];
+const halos = [0, .5].map(f => { const m = new THREE.Mesh(new THREE.SphereGeometry(3.4, 32, 16), new THREE.MeshBasicMaterial({color: 0xffd86b, transparent: true, opacity: .3, depthWrite: false})); NUC.add(m); return {m, f}; });
+const mtx = new THREE.Matrix4();
+
+/* ---------- estado vindo do servidor ---------- */
+const PIOR = {vermelho: 3, amarelo: 2, verde: 1, cinza: 0};
+const pior = arr => arr.reduce((m, s) => (PIOR[s] > PIOR[m] ? s : m), 'cinza');
+let EST = null, pedidosAntes = null, sentAntes = null;
+
+function marca(id, sinal, sub, linhas, extra) {
+  const P = PECAS[id]; if (!P) return;
+  P.sinal = sinal || 'cinza'; P.linhas = linhas || []; P.extra = extra || '';
+  P.el.querySelector('.dot').className = 'dot ' + P.sinal;
+  if (sub != null) P.el.querySelector('.s').textContent = sub;
+  P.anel.material.color.setHex(COR[P.sinal]);
+}
+const idadeTx = s => s == null ? 'sem arquivo' : s < 90 ? `há ${s} s` : s < 5400 ? `há ${Math.round(s / 60)} min` : `há ${(s / 3600).toFixed(1)} h`;
+const porIdade = (s, lim) => s == null ? 'cinza' : s <= lim ? 'verde' : s <= lim * 3 ? 'amarelo' : 'vermelho';
+
+function aplica(d) {
+  EST = d; window.__est = d;
+  const R = d.robos || [], n = d.numeros || {}, arq = d.arquivos || {}, sd = d.saude || {};
+  const rob = nome => R.find(r => r.robo === nome);
+  const linhaR = r => ({sinal: r.sinal, t: r.robo, d: r.detalhe || (r.sinal === 'verde' ? 'funcionando' : '')});
+  const daPeca = p => R.filter(r => r.peca === p);
+  const sinalDe = (...nomes) => pior(nomes.map(rob).filter(Boolean).map(r => r.sinal));
+
+  // KPIs
+  const dia = n.dia || {}, ont = n.ontem || {};
+  $('kV').textContent = brl(dia.v); $('kVs').textContent = `${dia.p ?? 0} pedidos · ontem ${brl(ont.v)}`;
+  $('kL').textContent = brl(dia.m); $('kL').className = (dia.m ?? 0) >= 0 ? 'pos' : 'neg';
+  $('kLs').textContent = `${dia.a ?? 0} abaixo do custo · ontem ${brl(ont.m)}`;
+  $('kN').textContent = n.nfe_pendentes ?? '—'; $('kNs').textContent = n.nfe_vencendo ? `${n.nfe_vencendo} vencendo hoje` : 'nenhuma vencendo hoje';
+  const c = sd.contagem || {}; const tot = (c.verde || 0) + (c.amarelo || 0) + (c.vermelho || 0);
+  $('kS').textContent = `${c.verde ?? 0}/${tot}`; $('kS').className = c.vermelho ? 'neg' : 'pos';
+  $('kSs').textContent = c.vermelho ? `${c.vermelho} em vermelho` : c.amarelo ? `${c.amarelo} em atenção` : 'tudo verde';
+  const rh = sd.resumo_hoje || {};
+  $('kI').textContent = rh.total ?? 0; $('kIs').textContent = `${rh.resolvidos_sozinhos ?? 0} resolvidos sozinhos`;
+  $('relogio').textContent = `ao vivo · ${d.agora.slice(11, 16)} · ${d.agora.slice(8, 10)}/${d.agora.slice(5, 7)}`;
+
+  // CONTAS
+  const anun = n.anuncios || [], pc = n.por_conta || [];
+  const conta = plat => {
+    const a = anun.filter(x => x.plataforma === plat), v = pc.filter(x => x.plataforma === plat);
+    const ped = v.reduce((s, x) => s + (x.pedidos || 0), 0), vend = v.reduce((s, x) => s + (x.vendido || 0), 0);
+    const lin = a.map(x => ({sinal: 'verde', t: `${plat} ${x.conta}`, d: `${x.ativos} anúncios ativos de ${x.n}`}))
+      .concat(v.map(x => ({sinal: (x.lucro ?? 0) >= 0 ? 'verde' : 'amarelo', t: `Hoje em ${x.conta}`, d: `${x.pedidos} pedidos · ${brl2(x.vendido)} · lucro ${brl2(x.lucro)}`})));
+    return {a, ped, vend, lin};
+  };
+  // M149 01/12 (só dados): login de cada conta ao vivo (v_contas_ao_vivo); a torre pega o pior sinal
+  const cav = (d.contas_ao_vivo && d.contas_ao_vivo.contas) || [];
+  const login = p => cav.filter(x => x.plataforma === p).map(x => ({
+    sinal: x.estado === 'ok' ? 'verde' : x.estado === 'sem login' ? 'vermelho' : (x.ultima_checagem ? 'amarelo' : 'cinza'),
+    t: `Login ${x.conta}`,
+    d: x.estado === 'ok' ? `logada · checada às ${String(x.ultima_checagem).slice(11, 16)}`
+      : x.estado === 'sem login' ? `SEM LOGIN há ${x.min_sem_login ?? '?'} min`
+      : x.ultima_checagem ? `sem sinal: o PC não checa há ${x.min_desde_checagem} min` : 'o PC ainda não checa esta conta'}));
+  const lgML = login('ML'), lgSH = login('Shopee'), lgTK = login('TikTok');
+  const comLogin = (s, lg) => pior([s].concat(lg.map(x => x.sinal)));
+  const sh = conta('Shopee'), tk = conta('TikTok'), ml = conta('Mercado Livre');
+  ml.lin = lgML.concat(ml.lin); sh.lin = lgSH.concat(sh.lin); tk.lin = lgTK.concat(tk.lin);
+  const mlConf = rob('confere ml');
+  marca('ml', comLogin(ml.a.length ? 'verde' : 'amarelo', lgML), ml.a.length ? `${ml.ped} pedidos hoje` : 'aguardando o PC enviar',
+    ml.lin.concat([{sinal: 'amarelo', t: 'Dados ML no banco', d: (mlConf && mlConf.detalhe) || 'O PC ainda não gravou vendas/anúncios ML na ponte; quando gravar, a torre acende.'}]));
+  marca('shopee', comLogin(sh.a.length ? 'verde' : 'amarelo', lgSH), `${sh.ped} pedidos · ${brl(sh.vend)}`, sh.lin.concat([{sinal: 'cinza', t: 'Shopee newback', d: 'ainda sem dados no banco'}]));
+  marca('tiktok', comLogin(tk.a.length ? 'verde' : 'amarelo', lgTK), `${tk.ped} pedidos · ${brl(tk.vend)}`, tk.lin.concat([{sinal: 'cinza', t: 'TikTok legada', d: 'ainda sem dados no banco'}]));
+
+  // COLETA / BANCO
+  const col = daPeca('coleta');
+  marca('coleta', pior(col.map(r => r.sinal)), `última carga ${(n.ultima_carga || '').slice(11, 16)} · ${n.cargas_hoje ?? 0} hoje`, col.map(linhaR));
+  const bc = daPeca('banco'), tb = n.tabelas || {};
+  marca('banco', pior(bc.map(r => r.sinal)), `${(tb.anuncios || 0).toLocaleString('pt-BR')} anúncios · ${(tb.vendas || 0)} vendas`,
+    bc.map(linhaR).concat([{sinal: 'cinza', t: 'O que tem dentro', d: Object.entries(tb).map(([k, v]) => `${k} ${Number(v || 0).toLocaleString('pt-BR')}`).join(' · ')},
+      {sinal: 'cinza', t: 'Pendências', d: `${n.pendencias_daniel ?? '—'} do Daniel · ${n.decisoes_abertas ?? '—'} decisões abertas`}]));
+  marca('supabase', sinalDe('espelho Supabase', 'Supabase'), null,
+    ['espelho Supabase', 'Supabase'].map(rob).filter(Boolean).map(linhaR).concat([{sinal: 'cinza', t: 'Último espelho', d: d.textos?.espelho || ''}]));
+
+  // ANÁLISE
+  const A = {
+    resumo: [sinalDe('análise 07h30/19h30', 'robos_analise', 'confere resumo'), arq.resumo, ['análise 07h30/19h30', 'robos_analise', 'confere resumo']],
+    alerta: [sinalDe('alerta (10 min)', 'robos_alerta'), arq.alerta, ['alerta (10 min)', 'robos_alerta']],
+    prevenda: [sinalDe('robos_prevenda', 'confere prevenda', 'confere prevenda_robos'), arq.prevenda, ['robos_prevenda', 'confere prevenda', 'confere prevenda_robos']],
+    estoque: [sinalDe('robos_estoque'), arq.estoque, ['robos_estoque']],
+    volume: [porIdade(arq.volume, 3600), arq.volume, []],
+    entrada: [sinalDe('entrada_ml (15 min)', 'robos_entrada_ml'), arq.entrada_ml, ['entrada_ml (15 min)', 'robos_entrada_ml']],
+  };
+  Object.entries(A).forEach(([id, [s, idade, nomes]]) => marca(id, s === 'cinza' ? porIdade(idade, 3600) : s, null,
+    nomes.map(rob).filter(Boolean).map(linhaR).concat([{sinal: 'cinza', t: 'Último resultado', d: idadeTx(idade)}])));
+
+  // QUALIDADE
+  const sen = sd.sentinela || {}, cf = sd.confere || {};
+  const ql = daPeca('qualidade');
+  const sQ = pior([sen.viva ? 'verde' : 'vermelho', cf.ok ? 'verde' : 'amarelo', ...ql.map(r => r.sinal)]);
+  marca('qualidade', sQ, `sentinela ${sen.viva ? 'viva' : 'PARADA'} · ${sen.idade_s ?? '?'} s`,
+    [{sinal: sen.viva ? 'verde' : 'vermelho', t: 'Sentinela (60 s)', d: `${sen.detalhe || ''} · ${sen.quando || ''}`},
+     {sinal: cf.ok ? 'verde' : 'amarelo', t: 'Confere', d: (cf.detalhe || '').slice(0, 400)}].concat(ql.map(linhaR)),
+    incidentesHTML(sd.incidentes_hoje || []));
+  if (sentAntes && sen.quando && sen.quando !== sentAntes) pulsoSentinela();
+  sentAntes = sen.quando;
+
+  // SAÍDAS
+  marca('painel', sinalDe('painel 18950', 'Painel Pro 18900', 'Painel 3D 18910'), null, ['painel 18950', 'Painel Pro 18900', 'Painel 3D 18910'].map(rob).filter(Boolean).map(linhaR));
+  marca('telegram', 'verde', `último ${idadeTx(arq.telegram)}`, [{sinal: 'cinza', t: 'Última mensagem', d: d.textos?.telegram || '—'}]);
+  marca('pc', pior([sinalDe('vigia_banco'), porIdade(arq.acoes_pc, 3 * 3600)]), `ações ${idadeTx(arq.acoes_pc)}`,
+    [{sinal: porIdade(arq.acoes_pc, 3 * 3600), t: 'ACOES_SUGERIDAS para o PC', d: idadeTx(arq.acoes_pc)}].concat(['vigia_banco'].map(rob).filter(Boolean).map(linhaR)));
+
+  // CABEÇAS (saúde = das peças que cada uma cuida)
+  const sp = ids => pior(ids.map(i => PECAS[i].sinal));
+  const infra = daPeca('infra');
+  marca('c_nucleo', pior(R.map(r => r.sinal)), `${c.verde ?? 0} de ${tot} robôs verdes`, [{sinal: pior(R.map(r => r.sinal)), t: 'Visão de tudo', d: 'NÚCLEO vê toda a cidade.'}]);
+  marca('c_arq', pior(infra.map(r => r.sinal)), null, infra.map(linhaR));
+  marca('c_banco2', sp(['banco', 'supabase', 'coleta']), null, [{sinal: sp(['banco', 'supabase', 'coleta']), t: 'Cuida de', d: 'coleta, banco e espelho Supabase'}]);
+  marca('c_robos', sp(ANALISE.map(a => a[0])), null, [{sinal: sp(ANALISE.map(a => a[0])), t: 'Cuida de', d: 'os 6 robôs de análise'}]);
+  marca('c_qual', PECAS.qualidade.sinal, null, [{sinal: PECAS.qualidade.sinal, t: 'Cuida de', d: 'sentinela, confere e incidentes'}]);
+  const lab = daPeca('labia');
+  marca('c_lab', pior(lab.map(r => r.sinal)), null, lab.map(linhaR));
+  marca('c_pc', sp(['pc', 'ml']), null, [{sinal: sp(['pc', 'ml']), t: 'Cuida de', d: 'operar as contas e mandar os dados ML ao Mac'}]);
+
+  // fluxos: cor/velocidade pelo pior sinal das pontas
+  FLUXOS.forEach(f => {
+    const s = f.tipo === 'teia' ? PECAS[f.b].sinal : pior([PECAS[f.a].sinal, PECAS[f.b].sinal]);
+    f.parado = s === 'vermelho'; f.lento = s === 'amarelo';
+    let cor = s === 'vermelho' ? new THREE.Color(COR.vermelho) : f.cor.clone();
+    if (!escuro()) cor.multiplyScalar(.62);
+    f.bol.material.color.copy(cor); f.tubo.material.color.copy(cor); f.tubo.material.opacity = escuro() ? .35 : .55;
+  });
+
+  // ticker: incidentes do dia (mais novo primeiro)
+  const inc = (sd.incidentes_hoje || []).slice().sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''));
+  $('ticker').innerHTML = inc.length ? inc.slice(0, 3).map(i => `${i.fim ? '✅' : '🔴'} ${(i.inicio || '').slice(11, 16)} ${i.robo}: ${(i.tipo || '')} ${i.fim ? '— resolvido' : '— em aberto'}`).join('&nbsp;&nbsp;·&nbsp;&nbsp;')
+    : '✅ Nenhum problema registrado hoje';
+
+  // venda nova → moeda voando
+  if (pedidosAntes != null && (dia.p ?? 0) > pedidosAntes) {
+    const novos = dia.p - pedidosAntes; for (let i = 0; i < Math.min(novos, 5); i++) setTimeout(() => moeda(i % 2 ? 'tiktok' : 'shopee'), i * 500);
+    toast(`💰 ${novos} venda${novos > 1 ? 's' : ''} nova${novos > 1 ? 's' : ''}!`);
+  }
+  pedidosAntes = dia.p ?? 0;
+  $('vivo').style.background = '';
+  if (aberto) abre(aberto, true);
+}
+function incidentesHTML(lista) {
+  if (!lista.length) return '';
+  return `<h3 style="margin:14px 0 4px;font-size:14px">Incidentes de hoje</h3>` + lista.slice().sort((a, b) => (b.inicio || '').localeCompare(a.inicio || '')).map(i =>
+    `<div class="linha"><i class="dot ${i.fim ? 'verde' : 'vermelho'}"></i><div><b>${(i.inicio || '').slice(11, 16)} · ${esc(i.robo)}</b> — ${esc(i.tipo || '')}${i.fim ? ' (resolvido' + (i.escalado ? '' : ' sozinho') + ')' : ' (aberto)'}<small>${esc((i.acao || i.detalhe || '').slice(0, 260))}</small></div></div>`).join('');
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+/* ---------- detalhe ---------- */
+let aberto = null;
+function abre(id, soAtualiza) {
+  const P = PECAS[id]; if (!P) return; aberto = id;
+  const extraNum = id === 'banco' || id === 'c_nucleo' ? semanaHTML() : '';
+  $('detC').innerHTML = `<h2><i class="dot ${P.sinal}"></i>${esc(P.nome)}</h2><div class="sobre">${esc(P.sobre)}</div>${extraNum}` +
+    P.linhas.map(l => `<div class="linha"><i class="dot ${l.sinal}"></i><div><b>${esc(l.t)}</b><small>${esc(l.d)}</small></div></div>`).join('') + P.extra;
+  $('det').classList.add('aberto');
+  if (!soAtualiza) voa(P.g.position, P.g.userData.id.startsWith('c_') ? 50 : 52, 1.4, true);
+}
+function semanaHTML() {
+  const s = EST?.numeros?.semana || []; if (!s.length) return '';
+  const mx = Math.max(...s.map(x => x.vendido || 0), 1);
+  return `<h3 style="margin:8px 0 6px;font-size:14px">Vendas dos últimos dias</h3><div style="display:flex;gap:6px;align-items:flex-end;height:90px">` +
+    s.map(x => `<div style="flex:1;text-align:center;font-size:10.5px;color:var(--tx2)"><div style="height:${Math.max(4, 64 * (x.vendido || 0) / mx)}px;background:var(--acc);border-radius:5px 5px 2px 2px;margin-bottom:3px" title="${brl(x.vendido)}"></div>${x.data.slice(8)}/${x.data.slice(5, 7)}<br><b style="color:${(x.lucro || 0) >= 0 ? 'var(--ok)' : 'var(--bad)'}">${brl(x.lucro)}</b></div>`).join('') + `</div><div style="font-size:11px;color:var(--tx2);margin-top:2px">barra = vendido · número = lucro</div>`;
+}
+$('bFecha').onclick = () => { $('det').classList.remove('aberto'); aberto = null; };
+
+/* ---------- câmera ---------- */
+let voo = null;
+function vistaInicial() {
+  // em pé (celular): a cidade gira 90° e o fluxo corre de cima para baixo
+  const asp = VW() / VH(), emPe = asp < .9, tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dist = Math.min(240, Math.max((emPe ? 37 : 62) / (tv * asp), (emPe ? 88 : 34) / tv));
+  const el = THREE.MathUtils.degToRad(emPe ? 60 : 38), h = Math.cos(el) * dist;
+  const alvo = emPe ? new THREE.Vector3(-29, 4, 0) : new THREE.Vector3(0, 13, -8);
+  const pos = emPe ? new THREE.Vector3(h, Math.sin(el) * dist, 0) : new THREE.Vector3(0, Math.sin(el) * dist, h);
+  return {alvo, pos: pos.add(alvo)};
+}
+function voa(alvo, dist = 34, dur = 1.4, desloca = false) {
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  dir.y = Math.max(dir.y, .45); dir.normalize();
+  const D = mob() ? dist * 1.6 : dist;
+  const t = alvo.clone().setY(alvo.y + 2);
+  if (desloca) {  // a peça fica fora do painel de detalhe: à esquerda (computador) ou em cima (celular)
+    const e = new THREE.Matrix4().extractRotation(camera.matrixWorld);
+    const dx = new THREE.Vector3().setFromMatrixColumn(e, 0), dy = new THREE.Vector3().setFromMatrixColumn(e, 1);
+    if (mob()) t.addScaledVector(dy, -D * .28); else t.addScaledVector(dx, D * .22);
+  }
+  voo = {t0: performance.now(), dur: dur * 1000, a0: controls.target.clone(), p0: camera.position.clone(), a1: t, p1: t.clone().add(dir.multiplyScalar(D))};
+}
+function voaPara(v, dur = 1.6) { voo = {t0: performance.now(), dur: dur * 1000, a0: controls.target.clone(), p0: camera.position.clone(), a1: v.alvo, p1: v.pos}; }
+$('bCentro').onclick = () => { paraTour(); voaPara(vistaInicial()); };
+const v0 = vistaInicial(); camera.position.copy(v0.pos); controls.target.copy(v0.alvo);
+
+/* ---------- tour ---------- */
+const PASSOS = [
+  [null, 'Esta é a sua cidade dos dados', 'Tudo que a gente construiu, funcionando ao vivo. As bolinhas são os dados andando da esquerda para a direita. Cor verde = ok, amarelo = atenção, vermelho = problema.'],
+  ['c_nucleo', '1. O NÚCLEO, o início de tudo', 'O cérebro que liga tudo: recebe as suas ordens e, pelos fios da teia, comanda cada cabeça e cada robô da cidade.'],
+  ['ml', '2. As contas', 'Mercado Livre (7 contas), Shopee (2) e TikTok (2). Quem mexe nelas é o PC, 24 horas.'],
+  ['coleta', '3. Robôs de coleta', 'Buscam vendas, anúncios e NF-e das contas e gravam no banco. Rodam sozinhos, sem Claude.'],
+  ['banco', '4. O BANCO DE DADOS', 'Um lugar só com tudo: produtos, anúncios, vendas, documentos. Fica no Mac e tem uma cópia na nuvem (Supabase).'],
+  ['resumo', '5. Robôs de análise', 'Leem o banco e fazem o trabalho: resumo 07h30 e 19h30, alerta a cada 10 min, pré-venda, estoque 999, volume da fábrica e entrada ML.'],
+  ['qualidade', '6. QUALIDADE', 'Nada chega para você sem ser conferido. A sentinela olha tudo a cada 60 segundos (veja a onda) e corrige sozinha quando pode.'],
+  ['telegram', '7. As saídas', 'O resultado vai para o painel, para o seu Telegram e vira ações para o PC.'],
+  ['pc', '8. O ciclo fecha', 'O PC recebe as ações e aplica nas contas — o arco dourado por cima da cidade. E tudo recomeça.'],
+  [null, '9. A teia', 'Os fios finos são a teia do cérebro: o NÚCLEO liga ARQUITETO, BANCO DE DADOS, ROBÔS, QUALIDADE, LAB IA e PC, e cada um deles está amarrado às peças que comanda lá embaixo. Toque em qualquer coisa para ver os detalhes.'],
+];
+let tourI = -1, tourT = null;
+function passo() {
+  tourI++; if (tourI >= PASSOS.length) return paraTour();
+  const [id, tit, tx] = PASSOS[tourI];
+  $('tour').style.display = 'block'; $('tour').innerHTML = `<b>${tit}</b>${tx}<div style="margin-top:8px;font-size:12px;color:var(--tx2)">${tourI + 1} de ${PASSOS.length} · toque para avançar</div>`;
+  if (id) voa(PECAS[id].g.position, id.startsWith('c_') ? 48 : 36, 1.8); else voaPara(vistaInicial());
+  clearTimeout(tourT); tourT = setTimeout(passo, 8000);
+}
+function paraTour() { clearTimeout(tourT); tourI = -1; $('tour').style.display = 'none'; }
+$('bTour').onclick = () => { $('det').classList.remove('aberto'); aberto = null; tourI = -1; passo(); };
+$('tour').onclick = passo;
+
+/* ---------- efeitos ---------- */
+const ondas = [];
+function pulsoSentinela() {
+  const m = new THREE.Mesh(new THREE.RingGeometry(4.8, 5.4, 64), new THREE.MeshBasicMaterial({color: 0x7dffc8, transparent: true, opacity: .9, side: THREE.DoubleSide}));
+  m.rotation.x = -Math.PI / 2; m.position.copy(PECAS.qualidade.g.position).setY(.15); scene.add(m); ondas.push({m, t: 0});
+}
+const moedas = [];
+function moeda(de) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .25, 24), mat(0xffc400, 1.4));
+  m.rotation.x = Math.PI / 2; scene.add(m);
+  const a = PECAS[de].g.position.clone().setY(9), b = PECAS.banco.g.position.clone().setY(6);
+  const mid = a.clone().lerp(b, .5); mid.y += 12;
+  moedas.push({m, c: new THREE.QuadraticBezierCurve3(a, mid, b), t: 0});
+}
+function toast(t) { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 2600); }
+
+/* ---------- clique no 3D ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let baixo = null;
+renderer.domElement.addEventListener('pointerdown', e => { baixo = [e.clientX, e.clientY]; paraTour(); });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!baixo || Math.hypot(e.clientX - baixo[0], e.clientY - baixo[1]) > 6) return;
+  ptr.set(e.clientX / VW() * 2 - 1, -(e.clientY / VH()) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const h = ray.intersectObjects(clicaveis, false)[0]; if (h) abre(h.object.userData.id);
+});
+
+/* ---------- laço ---------- */
+const relogio = new THREE.Clock(); let tSen = 0;
+function anima() {
+  requestAnimationFrame(anima);
+  const dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+  if (voo) {
+    const k = Math.min(1, (performance.now() - voo.t0) / voo.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    controls.target.lerpVectors(voo.a0, voo.a1, e); camera.position.lerpVectors(voo.p0, voo.p1, e); if (k >= 1) voo = null;
+  }
+  controls.update();
+  scene.traverse(o => {
+    if (o.userData.gira) o.rotation.y += dt * o.userData.gira;
+    if (o.userData.ondula != null) o.position.y = 2.5 + o.userData.ondula * 2.2 + Math.sin(t * 1.5 + o.userData.ondula) * .35;
+  });
+  CABECAS.forEach(([id]) => { const g = PECAS[id].g; g.children[0].position.y = Math.sin(t + g.userData.flutua) * .5; });
+  { const b = Math.pow(Math.sin(t * 2.2), 2); NUCs.scale.setScalar(1 + b * .08); NUCs.material.emissiveIntensity = 1 + b * .9;
+    halos.forEach(h => { const k = (t / 2.4 + h.f) % 1; h.m.scale.setScalar(1 + k * 1.4); h.m.material.opacity = .32 * (1 - k); }); }
+  plane.position.y = 3 + Math.sin(t * 2) * .4; plane.rotation.x = Math.sin(t) * .2;
+  // varredura contínua da cúpula
+  const ks = (t % 4) / 4; varre.scale.setScalar(.15 + ks * .85); varre.material.opacity = .8 * (1 - ks);
+  tSen += dt; if (tSen > 60) { tSen = 0; }
+  // fluxos
+  FLUXOS.forEach(f => {
+    const v = f.parado ? 0.01 : f.lento ? f.vel * .4 : f.vel;
+    f.fase = (f.fase + dt * v) % 1;
+    for (let i = 0; i < f.n; i++) {
+      const u = (f.fase + i / f.n) % 1; const p = f.curva.getPointAt(u);
+      const s = f.parado ? .7 : 1 + Math.sin((u + t) * 8) * .15;
+      mtx.makeScale(s, s, s).setPosition(p); f.bol.setMatrixAt(i, mtx);
+    }
+    f.bol.instanceMatrix.needsUpdate = true;
+    if (f.parado) f.tubo.material.opacity = .25 + Math.abs(Math.sin(t * 3)) * .45;
+  });
+  for (let i = ondas.length - 1; i >= 0; i--) { const o = ondas[i]; o.t += dt; o.m.scale.setScalar(1 + o.t * 3); o.m.material.opacity = .9 * (1 - o.t / 2); if (o.t > 2) { scene.remove(o.m); ondas.splice(i, 1); } }
+  for (let i = moedas.length - 1; i >= 0; i--) { const o = moedas[i]; o.t += dt * .55; o.m.position.copy(o.c.getPointAt(Math.min(o.t, 1))); o.m.rotation.z += dt * 8; if (o.t >= 1) { scene.remove(o.m); moedas.splice(i, 1); } }
+  if (bloom.enabled) composer.render(); else renderer.render(scene, camera);
+  lab.render(scene, camera);
+}
+anima();
+
+addEventListener('resize', () => {
+  camera.aspect = VW() / VH(); camera.updateProjectionMatrix();
+  renderer.setSize(VW(), VH()); composer.setSize(VW(), VH()); lab.setSize(VW(), VH());
+});
+
+/* ---------- busca dados ---------- */
+async function busca() {
+  try {
+    if (!window.ARTFIX_NUVEM) throw new Error('módulo da nuvem ainda carregando');
+    aplica(await window.ARTFIX_NUVEM.estado()); $('carregando').style.display = 'none';   // M210: dados direto do Supabase
+  } catch (e) {
+    if (e && e.quieto) return;
+    $('vivo').style.background = 'var(--bad)'; $('relogio').textContent = 'sem conexão com o banco — tentando de novo…';
+    $('carregando').textContent = 'Sem resposta do banco (Supabase) — tentando de novo…';
+  }
+}
+busca(); setInterval(busca, 30000); window.__busca = busca;
+setTimeout(pulsoSentinela, 1500);
+window.__aplica = aplica;
+window.__cidade = {PECAS, abre, passo, aplicaTema};
+</script>
+</body>
+</html>

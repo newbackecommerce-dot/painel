@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b17">
+<title>ARTFIX · Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b17;--bg2:#0d1428;--card:rgba(18,27,52,.72);--line:rgba(140,170,255,.14);--tx:#e8eefc;--mu:#8e9cbd;
+  --ok:#2ee07f;--er:#ff5a4f;--wa:#ffc23d;--ac:#6f9bff;--ml:#ffd400;--sh:#ff6a3d;--tk:#25e6ea;--r:18px;--som:0 14px 40px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1100px 620px at 80% -10%,rgba(63,107,255,.22),transparent 60%),radial-gradient(800px 520px at -10% 20%,rgba(37,230,234,.10),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* cabeçalho */
+header{max-width:1180px;margin:0 auto;padding:18px 18px 6px}
+.marca{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:800;letter-spacing:.5px;color:#06102a;background:linear-gradient(135deg,#8fb0ff,#25e6ea);box-shadow:0 0 28px rgba(111,155,255,.55)}
+.marca h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.2px}
+.marca p{margin:0;font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:7px}
+.pulso{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(46,224,127,.7);animation:pul 1.9s infinite}
+.pulso.off{background:var(--er);animation:none;box-shadow:0 0 12px rgba(255,90,79,.8)}
+@keyframes pul{to{box-shadow:0 0 0 12px rgba(46,224,127,0)}}
+.sair{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--mu);border-radius:11px;padding:8px 12px;font-size:13px;font-weight:600}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.tres div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--som)}
+.tres b{display:block;font-size:30px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.tres span{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+.tres .t1 b{color:var(--ok)} .tres .t3 b{color:var(--mu)} .tres .t3.on b{color:var(--er)} .tres .t3.on{border-color:rgba(255,90,79,.5);box-shadow:0 0 30px rgba(255,90,79,.25)}
+/* abas */
+nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(13,20,40,.86);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--som);width:min(430px,calc(100% - 24px))}
+nav button{flex:1;border:0;background:transparent;color:var(--mu);border-radius:999px;padding:12px 6px;font-size:13.5px;font-weight:700;transition:background .25s,color .25s}
+nav button.on{background:linear-gradient(135deg,#4f7dff,#6f9bff);color:#fff;box-shadow:0 6px 20px rgba(79,125,255,.45)}
+section{max-width:1180px;margin:0 auto;padding:10px 18px 120px;animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.vazio{grid-column:1/-1;text-align:center;padding:46px 20px;color:var(--mu);border:1px dashed var(--line);border-radius:var(--r)}
+.vazio i{display:block;font-style:normal;font-size:34px;margin-bottom:8px;opacity:.7}
+/* card de conta */
+.c{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--som);transition:transform .2s,border-color .3s}
+.c::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--cor);opacity:.9}
+.c::after{content:'';position:absolute;right:-50px;top:-50px;width:150px;height:150px;border-radius:50%;background:var(--cor);opacity:.10;filter:blur(30px)}
+.c.ML{--cor:var(--ml)} .c.Shopee{--cor:var(--sh)} .c.TikTok{--cor:var(--tk)}
+.topo{display:flex;align-items:center;gap:12px}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0a1020;background:var(--cor);flex:none;box-shadow:0 0 18px color-mix(in srgb,var(--cor) 45%,transparent)}
+.c.TikTok .ico{background:#05070d;color:var(--tk);border:1px solid var(--tk)}
+.topo h2{margin:0;font-size:19px;font-weight:800;line-height:1.15;word-break:break-word}
+.topo small{display:block;font-size:11.5px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.chip{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok);background:rgba(46,224,127,.12)} .chip.ok i{animation:resp 1.6s ease-in-out infinite}
+.chip.par{color:#b9c4de;background:rgba(140,160,210,.12)}
+.chip.sem{color:var(--wa);background:rgba(255,194,61,.12)}
+.chip.er{color:#fff;background:var(--er);box-shadow:0 0 0 0 rgba(255,90,79,.6);animation:alerta 1.5s infinite}
+@keyframes resp{50%{transform:scale(1.7);opacity:.45}} @keyframes alerta{to{box-shadow:0 0 0 14px rgba(255,90,79,0)}}
+.oq{margin-top:9px;font-size:13.5px;color:#c9d3ee;min-height:20px;word-break:break-word}
+.ha{font-size:12px;color:var(--mu);margin-top:2px}
+.ativ{height:4px;border-radius:4px;background:rgba(140,170,255,.12);margin-top:12px;overflow:hidden}
+.ativ b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cor),color-mix(in srgb,var(--cor) 40%,#fff));transition:width .6s}
+.c.pede{border-color:rgba(255,90,79,.65);box-shadow:0 0 44px rgba(255,90,79,.28),var(--som);grid-column:1/-1}
+.c.pede::before{background:var(--er);height:4px}
+.c form{display:flex;gap:10px;margin-top:14px}
+.c input{flex:1;min-width:0;height:58px;font:800 26px Inter,system-ui;letter-spacing:.28em;text-align:center;border-radius:14px;border:2px solid rgba(255,90,79,.6);background:rgba(7,11,23,.8);color:#fff;outline:none}
+.c input:focus{border-color:#fff}
+.c form button{height:58px;padding:0 22px;border:0;border-radius:14px;background:var(--er);color:#fff;font-weight:800;font-size:16px}
+.acs{margin:8px 0 0;padding:0;list-style:none;font-size:12px;color:var(--mu)} .acs li{display:flex;gap:8px;padding:2px 0} .acs b{color:#aeb9d6;font-weight:600;font-variant-numeric:tabular-nums}
+.tela{margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:rgba(7,11,23,.6);position:relative;cursor:zoom-in}
+.tela img{display:block;width:100%;margin:0;border-radius:0;background:#0b1020} .tela span{position:absolute;right:6px;bottom:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(7,11,23,.8);color:#cfd8f0}
+.semimg{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px;text-align:center;font-size:12px;color:var(--mu)}
+#zoom{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(3,6,14,.9);cursor:zoom-out} #zoom img{max-width:96vw;max-height:92vh;border-radius:12px}
+.ped{margin-top:10px;font-size:12.5px;color:var(--mu)} .c img{display:block;max-width:100%;margin-top:10px;border-radius:12px;background:#fff}
+/* conta 100% */
+.nota{font-size:12.5px;color:var(--mu);margin:2px 2px 14px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:var(--som);overflow:hidden}
+.k.ML{--cor:var(--ml)} .k.Shopee{--cor:var(--sh)} .k.TikTok{--cor:var(--tk)}
+.k>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px;cursor:pointer}
+.k summary::-webkit-details-marker{display:none}
+.anel{--p:0;width:74px;height:74px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--cor) calc(var(--p)*1%),rgba(140,170,255,.13) 0);position:relative}
+.anel::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#0f1730}
+.anel b{position:relative;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.anel.sl{background:rgba(140,170,255,.10)} .anel.sl b{font-size:10.5px;color:var(--mu);text-align:center;line-height:1.15}
+.k h2{margin:0;font-size:18px;font-weight:800} .k h2 small{display:block;font-size:11.5px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.k .n{font-size:13px;color:#c9d3ee;margin-top:3px} .k .n2{font-size:12px;color:var(--mu)}
+.seta{margin-left:auto;color:var(--mu);font-size:20px;transition:transform .25s} details[open]>summary .seta{transform:rotate(90deg)}
+.pl{border-top:1px solid var(--line);padding:6px 10px 12px}
+.p{border-radius:12px} .p>summary{list-style:none;padding:10px 6px;cursor:pointer}
+.p .l1{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600} .p .l1 span{color:var(--mu);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mb{height:5px;border-radius:5px;background:rgba(140,170,255,.12);margin-top:7px;overflow:hidden} .mb b{display:block;height:100%;border-radius:5px;background:var(--cor)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,90,79,.14);color:#ff9d95} .tag.ok{background:rgba(46,224,127,.12);color:var(--ok)} .tag.sl{background:rgba(140,160,210,.12);color:var(--mu)}
+.an{margin:4px 6px 10px;border-left:2px solid var(--line);padding-left:10px}
+.a{padding:8px 0;border-top:1px solid rgba(140,170,255,.08);font-size:13px} .a:first-child{border-top:0}
+.a a{color:var(--ac);font-weight:700;text-decoration:none} .a small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
+iframe{display:none;position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+/* entrar */
+#lg{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:radial-gradient(900px 500px at 50% 0,rgba(63,107,255,.25),transparent 60%),var(--bg)}
+#lg form{width:min(380px,calc(100% - 32px));display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:var(--som)}
+#lg input{font:16px Inter,system-ui;padding:14px;border-radius:13px;border:1px solid var(--line);background:rgba(7,11,23,.7);color:var(--tx);outline:none} #lg input:focus{border-color:var(--ac)}
+#lg button{border:0;border-radius:13px;background:linear-gradient(135deg,#4f7dff,#6f9bff);color:#fff;font-weight:800;font-size:16px;padding:14px} #lg p{margin:0;color:var(--mu);font-size:13px}
+@media (min-width:900px){nav{bottom:auto;top:18px;left:auto;right:calc(50% - 572px);transform:none;width:430px} .sair{margin-right:446px} header{padding-top:20px} .tres{max-width:620px}}
+@media (max-width:420px){.tres b{font-size:26px} .tres span{font-size:9.5px} .marca h1{font-size:17px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header id="cab">
+  <div class="marca"><div class="logo">AF</div><div><h1>ARTFIX · Painel</h1><p><i class="pulso" id="pul"></i><span id="pc">conectando…</span></p></div><button class="sair" id="sair">Sair</button></div>
+  <div class="tres"><div class="t1"><b id="nT">–</b><span>trabalhando</span></div><div class="t2"><b id="nP">–</b><span>paradas</span></div><div class="t3" id="t3"><b id="nL">–</b><span>pedindo login</span></div></div>
+</header>
+<section id="vC"><div class="grade" id="g"><div class="vazio"><i>◌</i>Lendo o banco…</div></div></section>
+<section id="vK" style="display:none"><p class="nota" id="kn"></p><div class="grade" id="k" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div></section>
+<iframe id="cid" title="Cidade 3D"></iframe>
+<nav><button id="tC" class="on">Contas ao vivo</button><button id="tK">Conta 100%</button><button id="tD">Cidade 3D</button></nav>
+<div id="zoom"><img id="zimg" alt="janela da conta"></div>
+<div id="lg"><form id="lf"><div class="marca"><div class="logo">AF</div><div><h1>ARTFIX · Painel</h1><p>acesso do Daniel</p></div></div>
+<input id="le" type="email" autocomplete="email" placeholder="e-mail" required><input id="ls" type="password" autocomplete="current-password" placeholder="senha" required>
+<button type="submit">Entrar</button><p id="lm"></p></form></div>
+<script src="config.js?v=87d714ae"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// M210e/g/h (02/12): painel simples e apresentável — Contas ao vivo (só dados do PC, pelo banco), Conta 100% (régua 1 anúncio por ARTE) e Cidade 3D.
+// O Painel Pro completo segue em pro.html e as 22 seções em banco.html (sem link no menu).
+const CFG = window.ARTFIX_CFG || {}, LOCAL = !!CFG.teste_local, $ = id => document.getElementById(id);
+const sb = (!LOCAL && CFG.url && CFG.anon) ? supabase.createClient(CFG.url, CFG.anon, {auth: {persistSession: true}}) : null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+async function rpc(n, a) {
+  if (LOCAL) return (await fetch('/rpc/' + n, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(a || {})})).json();
+  const {data, error} = await sb.rpc(n, a || {}); if (error) throw new Error(error.message); return data;
+}
+async function logado() { if (LOCAL) return true; if (!sb) return false; const {data} = await sb.auth.getSession(); return !!data.session; }
+function pedeLogin(m) { $('lg').style.display = 'grid'; if (m) $('lm').textContent = m; }
+$('lf').onsubmit = async ev => {
+  ev.preventDefault(); $('lm').textContent = 'Entrando…';
+  const {error} = await sb.auth.signInWithPassword({email: $('le').value.trim(), password: $('ls').value}); $('ls').value = '';
+  if (error) { $('lm').textContent = /invalid/i.test(error.message) ? 'e-mail ou senha errados' : error.message; return; }
+  $('lg').style.display = 'none'; $('lm').textContent = ''; carrega();
+};
+$('sair').onclick = async () => { if (sb) await sb.auth.signOut(); location.reload(); };
+const tempo = m => m == null ? '' : m < 1 ? 'agora' : m < 60 ? `há ${Math.round(m)} min` : `há ${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
+const SIG = {ML: 'ML', Shopee: 'SH', TikTok: 'TK'}, NOME = {ML: 'Mercado Livre', Shopee: 'Shopee', TikTok: 'TikTok Shop'};
+const ACAO = a => { a = String(a || ''); if (/^login/.test(a)) return 'robô na conta'; const m = a.split('·').map(x => x.trim());
+  return ({porteiro: 'conferindo antes de publicar', anuncios: 'lendo os anúncios', publicar: 'publicando', carga_pesada: 'carga em planilha'}[m[0]] || m[0] || '') ; };
+const TELA = {};   // 'plataforma|conta' → {q: quando, src: dataURL}
+const FR = (a) => { if (!a) return ''; const x = a.frente + ' ' + a.acao;
+  return /confere_publicar/.test(x) ? 'conferindo antes de publicar' : /registra_ok/.test(x) ? 'registrando publicação' : /confere_capa/.test(x) ? 'conferindo a capa'
+    : /^anuncios gravado/.test(x) ? 'lendo os anúncios da conta' : /^publicar/.test(x) ? 'publicando · ' + String(a.acao).replace(/_/g, ' ') : /carga_pesada/.test(x) ? 'carga por planilha'
+    : (a.frente + ' · ' + String(a.acao).replace(/_/g, ' ')); };
+const IMG = {}, DIGITANDO = () => document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.closest('#g');
+
+function card(c, ped, acs, tela) {
+  const chave = c.plataforma + '|' + c.conta, tc = TELA[chave];
+  const sinal = Math.min(c.min_desde_checagem ?? 1e9, c.min_desde_atividade ?? 1e9), trab = c.min_desde_trabalho;
+  let tipo, chip, oq, ha;
+  if (sinal > 5) { tipo = 'sem'; chip = 'sem sinal do PC'; oq = 'O PC não fala desta conta ' + tempo(sinal) + '.'; ha = ''; }
+  else if (c.estado === 'sem login') { tipo = 'er'; chip = 'PEDINDO LOGIN / CÓDIGO'; oq = 'A conta saiu do login. Digite o código abaixo.'; ha = c.min_sem_login != null ? 'sem login ' + tempo(c.min_sem_login) : ''; }
+  else if (trab != null && trab <= 5) { tipo = 'ok'; chip = 'Trabalhando'; oq = 'em: ' + (FR(acs && acs[0]) || ACAO(c.ultima_acao)); ha = tempo(trab); }
+  else { tipo = 'par'; chip = 'Parada'; oq = 'logada, sem robô agora'; ha = trab != null ? 'último trabalho ' + tempo(trab) : 'sem trabalho hoje'; }
+  const pct = tipo === 'ok' ? Math.max(12, 100 - (trab || 0) * 18) : tipo === 'par' ? 6 : 0;
+  return {tipo, html: `<article class="c ${esc(c.plataforma)} ${tipo === 'er' ? 'pede' : ''}" data-p="${esc(c.plataforma)}" data-c="${esc(c.conta)}">
+    <div class="topo"><div class="ico">${SIG[c.plataforma] || '?'}</div><div><small>${esc(NOME[c.plataforma] || c.plataforma)}</small><h2>${esc(c.conta)}</h2></div></div>
+    <span class="chip ${tipo}"><i></i>${esc(chip)}</span><div class="oq">${esc(oq)}</div><div class="ha">${esc(ha)}</div>
+    ${tipo === 'er' ? `<form><input inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="código" aria-label="código"><button type="submit">Enviar</button></form>
+      ${ped ? `<div class="ped">Pedido das ${esc(String(ped.criado || '').slice(11, 16))}: ${esc(ped.status)}${ped.resposta ? ' · ' + esc(ped.resposta) : ''}</div>${ped.tem_imagem ? `<img data-img="${esc(ped.id)}" alt="QR / tela da conta">` : ''}` : ''}`
+      : `<div class="ativ"><b style="width:${pct}%"></b></div>`}
+    ${acs && acs.length && tipo !== 'sem' ? `<ul class="acs">${acs.map(a => `<li><b>${esc(String(a.quando || '').slice(11, 16))}</b>${esc(FR(a))}${a.resultado && a.resultado !== 'ok' ? ' · ' + esc(a.resultado) : ''}</li>`).join('')}</ul>` : ''}
+    ${tela ? `<div class="tela" data-k="${esc(chave)}" data-q="${esc(tela.quando)}"><img alt="janela da conta" ${tc ? `src="${tc.src}"` : ''}><span>${esc(String(tela.quando || '').slice(11, 19))}</span></div>` : `<div class="semimg">sem imagem do PC</div>`}</article>`};
+}
+async function carrega() {
+  if (!(await logado())) return pedeLogin();
+  let d; try { d = await rpc('painel_estado'); } catch (e) { $('pc').textContent = 'sem resposta do banco — tentando de novo'; $('pul').className = 'pulso off'; return; }
+  if (!d || d.erro) return pedeLogin(d && d.erro === 'sem acesso' ? 'Este e-mail não tem acesso ao painel.' : '');
+  const pcMin = d.maquinas?.PC?.min, on = pcMin != null && pcMin <= 5;
+  $('pul').className = 'pulso' + (on ? '' : ' off');
+  PC_TXT = on ? 'PC ligado' : `sem sinal do PC ${tempo(pcMin ?? 9999)} — códigos ficam na fila`; LIDO = Date.now(); relogio();
+  const peds = {}; for (const p of (d.pedidos_login || [])) { const k = p.plataforma + '|' + p.conta; if (!peds[k]) peds[k] = p; }
+  const ord = {er: 0, ok: 1, par: 2, sem: 3};
+  const cs = (d.contas_ao_vivo?.contas || []).filter(c => c.min_desde_checagem != null || c.min_desde_atividade != null)
+    .map(c => card(c, peds[c.plataforma + '|' + c.conta], (d.acoes_pc || {})[c.plataforma + '|' + c.conta], (d.telas || {})[c.plataforma + '|' + c.conta])).sort((a, b) => ord[a.tipo] - ord[b.tipo]);
+  const n = t => cs.filter(x => x.tipo === t).length;
+  $('nT').textContent = n('ok'); $('nP').textContent = n('par') + n('sem'); $('nL').textContent = n('er'); $('t3').classList.toggle('on', n('er') > 0);
+  if (DIGITANDO()) return;                        // não redesenha enquanto ele digita o código
+  $('g').innerHTML = cs.map(x => x.html).join('') || '<div class="vazio"><i>◌</i>Nenhuma conta com sinal do PC ainda.</div>';
+  for (const t of $('g').querySelectorAll('.tela')) {          // miniatura da janela: só baixa de novo quando o PC mandou imagem nova
+    const k = t.dataset.k, q = t.dataset.q, [p, c] = k.split('|');
+    if (TELA[k] && TELA[k].q === q) continue;
+    rpc('painel_tela', {p_plataforma: p, p_conta: c}).then(src => { if (/^data:image\/jpeg;base64,/.test(src || '')) { TELA[k] = {q, src}; const im = document.querySelector(`.tela[data-k="${CSS.escape(k)}"] img`); if (im) im.src = src; } }).catch(() => {});
+  }
+  for (const im of $('g').querySelectorAll('img[data-img]')) {
+    const id = Number(im.dataset.img);
+    try { if (!IMG[id]) IMG[id] = await rpc('painel_imagem_login', {p_id: id}); if (/^data:image\/(png|jpeg|webp);base64,/.test(IMG[id] || '')) im.src = IMG[id]; else im.remove(); } catch (e) { im.remove(); }
+  }
+}
+let PC_TXT = 'conectando…', LIDO = 0;
+function relogio() { if (LIDO) $('pc').textContent = `${PC_TXT} · atualizado há ${Math.max(0, Math.round((Date.now() - LIDO) / 1000))}s`; }
+setInterval(relogio, 1000);
+$('g').addEventListener('click', ev => { const t = ev.target.closest('.tela'); if (!t) return; const im = t.querySelector('img'); if (im && im.src) { $('zimg').src = im.src; $('zoom').style.display = 'grid'; } });
+$('zoom').onclick = () => { $('zoom').style.display = 'none'; };
+$('g').addEventListener('submit', async ev => {
+  ev.preventDefault(); const c = ev.target.closest('.c'), inp = ev.target.querySelector('input'), cod = inp.value.trim();
+  if (!/^[0-9A-Za-z]{4,12}$/.test(cod)) { alert('Código inválido (4 a 12 letras ou números).'); return; }
+  inp.value = ''; inp.blur();
+  try { const r = await rpc('painel_pedir_login', {p_plataforma: c.dataset.p, p_conta: c.dataset.c, p_acao: 'codigo', p_codigo: cod}); alert(r.ok ? `Código enviado (pedido nº ${r.id}). ${r.aviso || ''}` : 'Não foi: ' + r.erro); }
+  catch (e) { alert('Erro: ' + e.message); }
+  carrega();
+});
+
+// ---------- CONTA 100%: 1 anúncio ativo por ARTE de cada produto lançado
+const LINK = (pl, id) => pl === 'ML' && /^MLB\d+$/.test(id) ? `https://produto.mercadolivre.com.br/MLB-${id.slice(3)}` : null;
+const simNao = v => v === true ? 'sim' : v === false ? 'não' : 'sem leitura';
+function produto(pl, p) {
+  const tot = p.total || 0, nome = `${esc(p.produto)} ${esc(p.tamanho || '')}`;
+  if (!p.artes) return `<details class="p"><summary><div class="l1">${nome}<span>sem leitura</span></div>
+    <div class="tags"><span class="tag sl">${esc(p.ativos ?? 0)} anúncios ativos</span><span class="tag sl">${tot || '?'} ARTEs do produto</span><span class="tag sl">ARTE de cada anúncio: sem leitura</span></div></summary></details>`;
+  const tem = new Set(p.artes), no = p.artes.filter(a => a <= tot).length, falta = []; for (let i = 1; i <= tot; i++) if (!tem.has(i)) falta.push(i);
+  return `<details class="p"><summary><div class="l1">${nome}<span>${no} / ${tot}</span></div><div class="mb"><b style="width:${tot ? Math.round(100 * no / tot) : 0}%"></b></div>
+    <div class="tags">${falta.length ? falta.map(a => `<span class="tag">falta ARTE ${String(a).padStart(2, '0')}</span>`).join('') : '<span class="tag ok">todas as ARTEs no ar</span>'}</div></summary>
+    <div class="an">${(p.anuncios || []).map(a => { const l = LINK(pl, a.id); return `<div class="a">${l ? `<a href="${l}" target="_blank" rel="noopener">${esc(a.id)} ↗</a>` : `<b>${esc(a.id)}</b>`} · ARTE ${a.arte != null ? String(a.arte).padStart(2, '0') : 'sem leitura'}${a.preco != null ? ' · R$ ' + Number(a.preco).toLocaleString('pt-BR', {minimumFractionDigits: 2}) : ''}
+      <small>${esc(a.titulo || 'título sem leitura')}</small><small>promo: ${a.promo ? 'sim' : 'não registrada'} · vídeo: ${simNao(a.video)} · capa: ${a.capa_ok ? 'ok' : 'sem leitura'}</small></div>`; }).join('')}</div></details>`;
+}
+let K_T = 0;
+async function carregaK() {
+  if (Date.now() - K_T < 120000) return;
+  let d; try { d = await rpc('painel_conta100'); } catch (e) { $('k').innerHTML = `<div class="vazio"><i>◌</i>Sem resposta do banco.</div>`; return; }
+  if (!d || d.erro || !d.contas) { $('k').innerHTML = `<div class="vazio"><i>◌</i>Sem leitura ainda.</div>`; return; }
+  K_T = Date.now();
+  $('kn').textContent = `Régua: 1 anúncio ativo por ARTE de cada produto lançado. O % só conta os produtos em que o PC já registrou a ARTE de cada anúncio; o resto aparece como "sem leitura". Atualizado há ${d.min} min.`;
+  $('k').innerHTML = d.contas.map(c => {
+    const lid = c.produtos_lidos || 0, pct = c.artes_total_lidos ? Math.round(100 * c.artes_no_ar / c.artes_total_lidos) : null;
+    return `<details class="k ${esc(c.plataforma)}"><summary>
+      <div class="anel ${pct == null ? 'sl' : ''}" style="--p:${pct ?? 0}"><b>${pct == null ? 'sem<br>leitura' : pct + '%'}</b></div>
+      <div><h2><small>${esc(NOME[c.plataforma] || c.plataforma)}</small>${esc(c.conta)}</h2>
+        <div class="n">${pct == null ? 'ARTEs no ar: sem leitura' : `${c.artes_no_ar} de ${c.artes_total_lidos} ARTEs no ar`}</div>
+        <div class="n2">leitura em ${lid} de ${c.produtos} produtos · ${Number(c.anuncios_ativos).toLocaleString('pt-BR')} anúncios ativos</div></div><span class="seta">›</span></summary>
+      <div class="pl">${(c.produtos_lista || []).map(p => produto(c.plataforma, p)).join('')}</div></details>`;
+  }).join('') || '<div class="vazio"><i>◌</i>Nenhuma conta com leitura.</div>';
+}
+function aba(q) {
+  for (const [b, v] of [['tC', 'contas'], ['tK', 'k'], ['tD', 'cidade']]) $(b).classList.toggle('on', q === v);
+  $('vC').style.display = q === 'contas' ? '' : 'none'; $('vK').style.display = q === 'k' ? '' : 'none';
+  $('cab').style.display = q === 'cidade' ? 'none' : ''; $('cid').style.display = q === 'cidade' ? 'block' : 'none';
+  if (q === 'cidade' && !$('cid').src) $('cid').src = 'cidade.html';
+  if (q === 'k') carregaK();
+  scrollTo(0, 0);
+}
+$('tC').onclick = () => aba('contas'); $('tK').onclick = () => aba('k'); $('tD').onclick = () => aba('cidade');
+carrega(); setInterval(() => { if (!document.hidden && $('lg').style.display !== 'grid' && $('cid').style.display !== 'block') carrega(); }, 12000);
+</script></body></html>
